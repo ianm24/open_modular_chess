@@ -56,6 +56,7 @@ def test_empty_pieces_directory():
     file.close()
 
 
+@pytest.mark.filterwarnings("error::DeprecationWarning")
 def test_get_piece_names():
     """Ensures the correct piece names are gotten for a set"""
     expected_base_set_names = {
@@ -66,8 +67,9 @@ def test_get_piece_names():
         'queen',
         'rook'
     }
-    actual_base_set_names = set(load_set.get_piece_map("base_set").keys())
-    assert actual_base_set_names == expected_base_set_names
+    pieces = load_set.get_piece_map("base_set")
+    assert set(pieces) == expected_base_set_names
+    assert pieces["rook"].__name__ == "Rook"
 
 
 '''GetBoard tests'''
