@@ -1,7 +1,7 @@
 # Code by Chandler McDowell 2023
 import ast
 import csv
-import importlib
+import importlib.util
 from os import listdir
 from os.path import abspath
 from os.path import dirname
@@ -100,10 +100,13 @@ def get_piece_map(set_name: str) -> dict[str, PieceClass]:
             continue
         piece_name = file_name.partition('.py')[0]
         piece_class_name = piece_name.title().replace('_', '')
-        loader = importlib.machinery.SourceFileLoader(
-            piece_class_name, file_path + '/' + file_name
-        )
-        piece_class = getattr(loader.load_module(), piece_class_name)
+        path = join(file_path, file_name)
+        spec = importlib.util.spec_from_file_location(piece_class_name, path)
+        if spec is None or spec.loader is None:
+            raise ImportError(f"Cannot load piece from {path}")
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        piece_class = getattr(module, piece_class_name)
         pieces[piece_name] = piece_class
 
     if not pieces:
